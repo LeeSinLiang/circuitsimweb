@@ -1,0 +1,58 @@
+{
+  "version": "1.9.1",
+  "globalBitSize": 1,
+  "clockSpeed": 1,
+  "circuits": [
+    {
+      "name": "Test",
+      "components": [
+        {
+          "name": "com.ra4king.circuitsim.gui.peers.wiring.PinPeer",
+          "x": 10,
+          "y": 10,
+          "properties": {
+            "Label": "A",
+            "Bitsize": "1",
+            "Is Input": "Yes"
+          }
+        },
+        {
+          "name": "com.ra4king.circuitsim.gui.peers.wiring.PinPeer",
+          "x": 10,
+          "y": 14,
+          "properties": {
+            "Label": "B",
+            "Bitsize": "1",
+            "Is Input": "Yes"
+          }
+        },
+        {
+          "name": "com.ra4king.circuitsim.gui.peers.gates.AndGatePeer",
+          "x": 16,
+          "y": 11,
+          "properties": {
+            "Bitsize": "1",
+            "Number of Inputs": "2"
+          }
+        },
+        {
+          "name": "com.ra4king.circuitsim.gui.peers.wiring.PinPeer",
+          "x": 24,
+          "y": 12,
+          "properties": {
+            "Label": "Out",
+            "Bitsize": "1",
+            "Is Input": "No"
+          }
+        }
+      ],
+      "wires": [
+        {"x": 10, "y": 10, "length": 6, "isHorizontal": true},
+        {"x": 16, "y": 10, "length": 2, "isHorizontal": false},
+        {"x": 10, "y": 14, "length": 6, "isHorizontal": true},
+        {"x": 16, "y": 13, "length": 1, "isHorizontal": false},
+        {"x": 20, "y": 12, "length": 4, "isHorizontal": true}
+      ]
+    }
+  ]
+}

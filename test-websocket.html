@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>CircuitSim WebSocket Test</title>
+    <style>
+        body { font-family: monospace; padding: 20px; }
+        #log { background: #f0f0f0; padding: 10px; height: 400px; overflow-y: auto; }
+        .sent { color: blue; }
+        .received { color: green; }
+        .error { color: red; }
+        button { margin: 5px; padding: 10px; }
+        textarea { width: 100%; height: 100px; }
+    </style>
+</head>
+<body>
+    <h1>CircuitSim WebSocket Test</h1>
+    <button onclick="connect()">Connect</button>
+    <button onclick="disconnect()">Disconnect</button>
+    <button onclick="loadTestCircuit()">Load Test Circuit</button>
+    <button onclick="step()">Step</button>
+    <button onclick="tickClock()">Tick Clock</button>
+    <hr>
+    <div id="log"></div>
+    <hr>
+    <h3>Send Custom Message:</h3>
+    <textarea id="customMsg">{
+  "type": "STEP"
+}</textarea>
+    <button onclick="sendCustom()">Send</button>
+
+    <script>
+        let ws = null;
+        const log = document.getElementById('log');
+
+        function addLog(msg, className) {
+            const div = document.createElement('div');
+            div.className = className;
+            div.textContent = new Date().toISOString().substr(11, 8) + ' ' + msg;
+            log.appendChild(div);
+            log.scrollTop = log.scrollHeight;
+        }
+
+        function connect() {
+            if (ws) ws.close();
+            ws = new WebSocket('ws://localhost:8080/ws/simulation');
+
+            ws.onopen = () => addLog('Connected!', 'received');
+            ws.onclose = () => addLog('Disconnected', 'error');
+            ws.onerror = (e) => addLog('Error: ' + e.message, 'error');
+            ws.onmessage = (e) => {
+                addLog('Received: ' + e.data, 'received');
+                try {
+                    const parsed = JSON.parse(e.data);
+                    console.log('Parsed:', parsed);
+                } catch(err) {}
+            };
+        }
+
+        function disconnect() {
+            if (ws) ws.close();
+        }
+
+        function send(msg) {
+            if (!ws || ws.readyState !== WebSocket.OPEN) {
+                addLog('Not connected!', 'error');
+                return;
+            }
+            const json = JSON.stringify(msg);
+            ws.send(json);
+            addLog('Sent: ' + json, 'sent');
+        }
+
+        function loadTestCircuit() {
+            const circuit = {
+                "version": "1.9.1",
+                "globalBitSize": 1,
+                "clockSpeed": 1,
+                "circuits": [{
+                    "name": "Test",
+                    "components": [
+                        {"name": "com.ra4king.circuitsim.gui.peers.wiring.PinPeer", "x": 10, "y": 10,
+                         "properties": {"Label": "A", "Bitsize": "1", "Is Input": "Yes"}},
+                        {"name": "com.ra4king.circuitsim.gui.peers.wiring.PinPeer", "x": 10, "y": 14,
+                         "properties": {"Label": "B", "Bitsize": "1", "Is Input": "Yes"}},
+                        {"name": "com.ra4king.circuitsim.gui.peers.gates.AndGatePeer", "x": 16, "y": 11,
+                         "properties": {"Bitsize": "1", "Number of Inputs": "2"}},
+                        {"name": "com.ra4king.circuitsim.gui.peers.wiring.PinPeer", "x": 24, "y": 12,
+                         "properties": {"Label": "Out", "Bitsize": "1", "Is Input": "No"}}
+                    ],
+                    "wires": []
+                }]
+            };
+            send({type: "LOAD_FILE", payload: {fileContent: JSON.stringify(circuit)}});
+        }
+
+        function step() {
+            send({type: "STEP"});
+        }
+
+        function tickClock() {
+            send({type: "TICK_CLOCK"});
+        }
+
+        function sendCustom() {
+            try {
+                const msg = JSON.parse(document.getElementById('customMsg').value);
+                send(msg);
+            } catch(e) {
+                addLog('Invalid JSON: ' + e.message, 'error');
+            }
+        }
+
+        // Auto-connect on load
+        connect();
+    </script>
+</body>
+</html>

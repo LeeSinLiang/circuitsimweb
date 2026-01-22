@@ -1,0 +1,40 @@
+package com.circuitsimweb.websocket.message;
+
+public enum MessageType {
+    // Client -> Server
+    CONNECT,
+    DISCONNECT,
+    LOAD_FILE,
+    SAVE_FILE,
+    STEP,
+    STEP_ALL,
+    RESET,
+    TICK_CLOCK,
+    START_CLOCK,
+    STOP_CLOCK,
+    SET_PIN_VALUE,
+    PRESS_BUTTON,
+    ADD_COMPONENT,
+    REMOVE_COMPONENT,
+    MOVE_COMPONENT,
+    UPDATE_COMPONENT,
+    ADD_WIRE,
+    REMOVE_WIRE,
+    CREATE_CIRCUIT,
+    DELETE_CIRCUIT,
+    SELECT_CIRCUIT,
+
+    // Server -> Client
+    CONNECTED,
+    DISCONNECTED,
+    STATE_UPDATE,
+    CIRCUIT_SYNC,
+    COMPONENT_ADDED,
+    COMPONENT_REMOVED,
+    WIRE_ADDED,
+    WIRE_REMOVED,
+    FILE_LOADED,
+    FILE_SAVED,
+    CLOCK_TICK,
+    ERROR
+}
